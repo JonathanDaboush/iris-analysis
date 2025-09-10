@@ -1,0 +1,89 @@
+# This Python 3 environment comes with many helpful analytics libraries installed
+# It is defined by the kaggle/python Docker image: https://github.com/kaggle/docker-python
+# For example, here's several helpful packages to load
+
+import numpy as np # linear algebra
+import pandas as pd # data processing, CSV file I/O (e.g. pd.read_csv)
+
+# Input data files are available in the read-only "../input/" directory
+# For example, running this (by clicking run or pressing Shift+Enter) will list all files under the input directory
+
+import os
+for dirname, _, filenames in os.walk('/kaggle/input'):
+    for filename in filenames:
+        print(os.path.join(dirname, filename))
+
+# You can write up to 20GB to the current directory (/kaggle/working/) that gets preserved as output when you create a version using "Save & Run All" 
+# You can also write temporary files to /kaggle/temp/, but they won't be saved outside of the current session
+
+import pandas as pd
+
+df = pd.read_csv('/kaggle/input/iris/Iris.csv')
+df.isnull().sum()
+
+df.shape[0]
+
+df.columns.tolist()
+
+df.head()
+
+df.Species.str.replace('Iris-', '')
+
+df.Species.value_counts()
+
+import numpy as np
+
+df['SepalLengthCm'].mean()	
+df['SepalWidthCm'].median()
+df['PetalLengthCm'].mode()	
+df['PetalWidthCm'].mean()
+
+import matplotlib.pyplot as plt
+x=df['PetalLengthCm']
+y=df['PetalWidthCm']
+plt.scatter(x, y)
+plt.show()
+
+plt.hist(x)
+
+plot_data = (df
+             .set_index('Species')
+             .stack()
+             .to_frame()
+             .reset_index()
+             .rename(columns={0:'size', 'level_1':'measurement'})
+            )
+
+plot_data.head()
+
+
+plt.bar(x,y)
+plt.show()
+
+import seaborn as sns 
+
+
+
+mean_values = df.groupby('Species').mean().drop(columns=['Id'], errors='ignore') 
+
+# Adjust color list to match column count
+colors = ['red', 'blue', 'green', 'orange'][:len(mean_values.columns)]
+
+# Plot the means
+mean_values.plot(kind='line', color=colors)
+plt.show()
+
+
+def add_deviation_feature(X, feature, category):
+    
+    # temp groupby object
+    category_gb = X.groupby(category)[feature]
+    
+    # create category means and standard deviations for each observation
+    category_mean = category_gb.transform(lambda x: x.mean())
+    category_std = category_gb.transform(lambda x: x.std())
+    
+    # compute stds from category mean for each feature value,
+    # add to X as new feature
+    deviation_feature = (X[feature] - category_mean) / category_std 
+    X[feature + '_Dev_' + category] = deviation_feature 
